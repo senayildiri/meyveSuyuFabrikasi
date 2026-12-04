@@ -14,6 +14,7 @@ public class YetersizHammaddeException extends Exception {
     //Yapıcı metot (Constructor): Hata mesajını ve eksik stok detaylarını alır
     public YetersizHammaddeException(String mesaj, String urunAdi, double mevcutMiktar, double istenenMiktar) {
         //super(mesaj) ile hata mesajını üst sınıf olan Java'nın Exception sınıfına gönderilir
+        //mesaj meyveUrunu sınıfından gelecek
         super(mesaj);
         this.urunAdi = urunAdi;
         this.mevcutMiktar = mevcutMiktar;
