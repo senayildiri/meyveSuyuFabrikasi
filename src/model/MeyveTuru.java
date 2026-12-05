@@ -13,21 +13,21 @@ public enum MeyveTuru {
 
     KARPUZ("Karpuz", 0.80, 0.20, 7);
 
-    private final String gorunenAd;
+    private final String ad;
     private final double suVerimOrani;
     private final double fireOrani;
     private final int rafOmruGun;
 
     //enum dışarıdan new ile çağrılamaz her zaman private dir
-    private MeyveTuru(String gorunenAd, double suVerimOrani, double fireOrani, int rafOmruGun){
-        this.gorunenAd=gorunenAd;
+    private MeyveTuru(String ad, double suVerimOrani, double fireOrani, int rafOmruGun){
+        this.ad=ad;
         this.suVerimOrani=suVerimOrani;
         this.fireOrani=fireOrani;
         this.rafOmruGun=rafOmruGun;
     }
 
-    public String getGorunenAd(){
-        return gorunenAd;
+    public String getAd(){
+        return ad;
     }
 
     public double getSuVerimOrani(){
@@ -45,7 +45,7 @@ public enum MeyveTuru {
     //double dan int e excilipt(açık) dönüşüm
     @Override
     public String toString(){
-        return gorunenAd + " (Verim: %" + (int) (suVerimOrani * 100) + ", Fire: %" + (int) (fireOrani * 100) + ")";    }
+        return ad + " (Verim: %" + (int) (suVerimOrani * 100) + ", Fire: %" + (int) (fireOrani * 100) + ")";    }
 
 
 
