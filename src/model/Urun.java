@@ -1,7 +1,6 @@
 package model;
 
-//Fabrikadaki tüm hammadde ve nihai ürünlerin en üst soyut (abstract) sınıfı.
-//Kalıtım hiyerarşisinin 1. katıdır: Urun -> MeyveUrunu -> Elma/Portakal/Karpuz
+//Fabrikadaki tüm hammadde ve ürünlerin en üst sınıfı.
 
 //Fabrikada tek başına "Urun" diye soyut bir nesne üretilmesini engellemek için (new Urun() yapılamaz) ve ortak alanları
 //alt sınıflara miras vermek için soyut yaptık.
@@ -18,35 +17,37 @@ public abstract class Urun {
     private double miktarKg;
     private LocalDate girisTarihi;
 
-    //Yapıcı metot (Constructor):Tüm bilgileri alarak nesne oluşturuyoruz
+    //Yapıcı metot tüm bilgileri alarak nesne oluşturuyoruz
     public Urun (String urunAdi, double miktarKg, LocalDate girisTarihi){
+        //sayaç artar ürüne kalıcı id verir
         this.urunId = ++urunSayaci;
-        //setter ile doğrulama
+        //set ile kontrolden geçer
         setUrunAdi(urunAdi);
         setMiktarKg(miktarKg);
         setGirisTarihi(girisTarihi);
     }
 
-    //2.Yapıcı metot (Constructor Overloading):Tarih girilmezse bugünün tarihini otomatik atar
+    //2.Yapıcı metot tarih girilmezse bugünün tarihini otomatik atar
     public Urun(String urunAdi, double miktarKg) {
-        // this(...) ile yukarıdaki 3 parametreli yapıcıyı çağırarak kod tekrarını önledik
+        //this ile yukarıdaki bilgileri alır
         this(urunAdi, miktarKg, LocalDate.now());
     }
 
-    //Soyut (abstract) metotlar:Gövdeleri yoktur, alt sınıflar kendi türüne göre doldurmak zorundadır
+    //abstract metotları alt sınıflar kendileri doldurur (her meyvenin fiyatı farklı gb)
     public abstract String getUrunKategorisi();
     public abstract double stokDegeriHesapla();
 
-    //protected metot: Yalnızca bu sınıf ve alt sınıfları erişebilir
-    protected String temelBilgiGetir(){
+    //protected sınıf ve alt sınıf kullanır
+    protected String temelBilgi(){
         return "ID: " + urunId + " Ürün: " + urunAdi + " Miktar: " + miktarKg + " kg";
     }
 
-    //static metot:Nesne oluşturmadan sınıf adıyla (Urun.getToplamUrunSayisi()) çağrılabilir
+    //nesne oluşturmadan sınıf adıyla çağırmak için static
     public static int getToplamUrunSayisi(){
         return urunSayaci;
     }
 
+    //değiştirilemez set'i yok
     public int getUrunId() {
         return urunId;
     }
@@ -59,7 +60,7 @@ public abstract class Urun {
         //trim baştaki ve sondaki boşluklsrı siler
         if(urunAdi == null || urunAdi.trim().isEmpty()){
             throw new IllegalArgumentException("Ürün adı boş bırakılamaz.");
-        }
+        } //değilse boşluksuz yazar
         this.urunAdi=urunAdi.trim();
     }
 
@@ -69,7 +70,7 @@ public abstract class Urun {
 
     public void setMiktarKg(double miktarKg){
         if(miktarKg < 0){
-            throw new IllegalArgumentException("Ürün miktarı negatif olamaz.");
+            throw new IllegalArgumentException("Ürün kilogramı negatif olamaz.");
         }
         this.miktarKg=miktarKg;
     }
@@ -78,6 +79,7 @@ public abstract class Urun {
         return girisTarihi;
     }
 
+    //tarih bilerek boş bırakılırsa
     public void setGirisTarihi(LocalDate girisTarihi){
         if(girisTarihi == null){
             throw new IllegalArgumentException("Giriş tarihi boş olamaz.");
@@ -87,7 +89,7 @@ public abstract class Urun {
 
     @Override
     public String toString(){
-        return temelBilgiGetir() + " Giriş Tarihi: " + girisTarihi;
+        return temelBilgi() + " Giriş Tarihi: " + girisTarihi;
     }
 
     //İki ürünün bellek adresini değil, ID numaralarının eşitliğini kontrol eder
@@ -97,8 +99,8 @@ public abstract class Urun {
         //Önce tür sorulur (ClassCastException önlemi)
         if(!(o instanceof Urun)) return false;
         //Güvenli aşağı çevirme (downcasting)
-        Urun digerUrun = (Urun) o;
-        return this.urunId == digerUrun.urunId;
+        Urun diger = (Urun) o;
+        return this.urunId == diger.urunId;
     }
 
     //equals ezildiğinde HashSet ve HashMap'in doğru çalışması için hashCode da birlikte ezilir
@@ -106,12 +108,6 @@ public abstract class Urun {
     public int hashCode(){
         return Integer.hashCode(urunId);
     }
-
-
-
-
-
-
 
 
 
