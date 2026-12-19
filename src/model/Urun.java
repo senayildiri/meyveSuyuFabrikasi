@@ -35,7 +35,7 @@ public abstract class Urun {
 
     //abstract metotları alt sınıflar kendileri doldurur (her meyvenin fiyatı farklı gb)
     public abstract String getUrunKategorisi();
-    public abstract double stokDegeriHesapla();
+    public abstract double maliyetHesapla();
 
     //protected sınıf ve alt sınıf kullanır
     protected String temelBilgi(){
