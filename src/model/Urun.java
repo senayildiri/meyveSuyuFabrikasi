@@ -59,6 +59,7 @@ public abstract class Urun {
     public void setUrunAdi(String urunAdi){
         //trim baştaki ve sondaki boşluklsrı siler
         if(urunAdi == null || urunAdi.trim().isEmpty()){
+            //unchecked exception runtime'da runtimeexception'dan türer
             throw new IllegalArgumentException("Ürün adı boş bırakılamaz.");
         } //değilse boşluksuz yazar
         this.urunAdi=urunAdi.trim();

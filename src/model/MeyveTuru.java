@@ -1,51 +1,33 @@
 package model;
 
-//Fabrikada işlenen meyve çeşitlerini ve her meyvenin standart su verim, fire ve raf ömrü oranlarını tutan Enum yapısı
-//String kullansaydık "Elma", "elma" gibi yazım hataları veya sistemde olmayan meyve girişleri yapılabilirdi. Enum ile sistemi sadece fabrikamızın
-//işlediği 3 meyveyle sınırlandırdık ve verim/fire oranlarını tek merkezde güvenli hale getirdik.
+//Fabrikada işlenen meyve çeşitlerini tutan Enum yapısı
+//String kullanılsaydı "Elma", "elma" gibi yazım hataları veya sistemde olmayan meyve girişleri yapılabilirdi. Enum sistemi sadece fabrikanın
+//işlediği 3 meyveyle sınırlandırır tek merkezde güvenli hale getirir
 
 public enum MeyveTuru {
-    //Sabitler görünen ad, su verim oranı, fire oranı, raf ömrü gün sayısı
     //enum da new ile oluşturulmuyor direkt yazılıp alttaki yapıcı metoda gider
-    ELMA("Elma", 0.70, 0.30, 14),
+    ELMA("Elma"),
 
-    PORTAKAL("Portakal", 0.50, 0.50, 10),
+    PORTAKAL("Portakal"),
 
-    KARPUZ("Karpuz", 0.80, 0.20, 7);
+    KARPUZ("Karpuz");
 
-    private final String ad;
-    private final double suVerimOrani;
-    private final double fireOrani;
-    private final int rafOmruGun;
+    //enum sabitleri program boyunca değiştirilemez
+    private final String turAdi;
 
     //enum dışarıdan new ile çağrılamaz her zaman private dir
-    private MeyveTuru(String ad, double suVerimOrani, double fireOrani, int rafOmruGun){
-        this.ad=ad;
-        this.suVerimOrani=suVerimOrani;
-        this.fireOrani=fireOrani;
-        this.rafOmruGun=rafOmruGun;
+    private MeyveTuru(String turAdi){
+        this.turAdi =turAdi;
     }
 
-    public String getAd(){
-        return ad;
+    public String getTurAdi(){
+        return turAdi;
     }
 
-    public double getSuVerimOrani(){
-        return suVerimOrani;
-    }
-
-    public double getFireOrani(){
-        return fireOrani;
-    }
-
-    public int getRafOmruGun(){
-        return rafOmruGun;
-    }
-
-    //double dan int e excilipt(açık) dönüşüm
+    //küçük harflerle yazması içi override
     @Override
     public String toString(){
-        return ad + " (Verim: %" + (int) (suVerimOrani * 100) + ", Fire: %" + (int) (fireOrani * 100) + ")";    }
+        return turAdi;    }
 
 
 
