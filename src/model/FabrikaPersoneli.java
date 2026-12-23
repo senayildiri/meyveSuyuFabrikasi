@@ -29,7 +29,7 @@ public class FabrikaPersoneli extends Kullanici{
     }
 
     public String getDepartman() {
-        return this.bölüm;
+        return this.bolum;
     }
 
     public int getCalismaSaati() {
