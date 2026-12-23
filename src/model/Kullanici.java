@@ -28,6 +28,10 @@ public abstract class Kullanici {
         }
     }
 
+    //abstract sınıf alt sınıflar kendilerine göre override edecek
+    public abstract String yetkiOzeti();
+    public abstract boolean islemYetkisiVarMi(String islemKodu);
+
     //değişkenler private olduğu için getter ve setter metotları
     public int getKullaniciId() {
         return kullaniciId;
