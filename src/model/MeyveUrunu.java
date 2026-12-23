@@ -1,5 +1,7 @@
 package model;
 
+import exception.YetersizHammaddeException;
+
 import java.time.LocalDate;
 
 
@@ -62,8 +64,10 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
         setMiktarKg(getMiktarKg() + miktar);
     }
 
+    //throw gerçekten hatayı fırlatan ve mesajı veren yer superle exceptiona gider
+    //throws sadece uyarı verir çağırılan yerde try catch gerekir
     @Override
-    public void stoktanDus(double miktar){
+    public void stoktanDus(double miktar) throws YetersizHammaddeException{
         if(!stokYeterliMi(miktar)){
             throw new IllegalArgumentException("Depoda yeterli meyve yok!");
         }
@@ -120,8 +124,6 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
         //üst sınıfın toString ine skt ve verim ekleme
         return super.toString() + " Son Kullanma Tarihi: "+sonKullanmaTarihi+ " Verim: %"+ (suVerimOrani*100) ;
     }
-
-
 
 
 

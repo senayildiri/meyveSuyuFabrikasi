@@ -35,7 +35,7 @@ public abstract class Urun {
 
     //abstract metotları alt sınıflar kendileri doldurur (her meyvenin fiyatı farklı gb)
     public abstract String getUrunKategorisi();
-    public abstract double stokDegeriHesapla();
+    public abstract double maliyetHesapla();
 
     //protected sınıf ve alt sınıf kullanır
     protected String temelBilgi(){
@@ -59,6 +59,7 @@ public abstract class Urun {
     public void setUrunAdi(String urunAdi){
         //trim baştaki ve sondaki boşluklsrı siler
         if(urunAdi == null || urunAdi.trim().isEmpty()){
+            //unchecked exception runtime'da runtimeexception'dan türer
             throw new IllegalArgumentException("Ürün adı boş bırakılamaz.");
         } //değilse boşluksuz yazar
         this.urunAdi=urunAdi.trim();
