@@ -110,7 +110,7 @@ public class SiselenmisMeyveSuyu extends Urun implements Depolanabilir{
     //urundeki metodu ezdikten sonra super ile çağırıp üzerine ekleme yapıyoruz
     @Override
     public String toString(){
-        return  super.toString() + " Tür: "+ " Şişe adedi: ";
+        return  super.toString() + " Tür: "+ " Şişe adedi : "+ siseAdedi+ "adet";
     }
 
 

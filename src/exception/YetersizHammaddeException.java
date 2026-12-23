@@ -1,6 +1,6 @@
 package exception;
 
-//Depoda yeterli meyve olmadığında fırlatılan özel (checked(derleme zamanındankontrol edilen)(çok beklenen bir hata olduğu için)) hata sınıfıdır.
+//Depoda yeterli meyve olmadığında fırlatılan özel (checked(derleme zamanında kontrol edilen)(çok beklenen bir hata olduğu için)) hata sınıfıdır.
 
 //Exception java.lang paketinden gelir
 public class YetersizHammaddeException extends Exception {
