@@ -50,9 +50,9 @@ public class Muhendis extends FabrikaPersoneli{
     public String getUzmanlikAlani(){
         return this.uzmanlikAlani;
     }
-    public void setUzmanlıkAlani(String uzmanlikAlani){
+    public void setUzmanlikAlani(String uzmanlikAlani){
         if (uzmanlikAlani == null || uzmanlikAlani.trim().isEmpty()) {
-            throw new IllegalArgumentException("Bolum bilgisi bos olamaz!");
+            throw new IllegalArgumentException("Uzmanlık alanı bos olamaz!");
         }
         this.uzmanlikAlani = uzmanlikAlani.trim();
     }

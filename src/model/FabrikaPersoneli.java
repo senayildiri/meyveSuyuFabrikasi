@@ -27,8 +27,8 @@ public class FabrikaPersoneli extends Kullanici{
         return false;
     }
     public String toString(){
-        return super.toString()+ " | Bolum: " + bolum + " | Vardiya: " + ") | Deneyim: " + deneyimYili + " yil"
-                + " | Izin Hakki: ";
+        return super.toString()+ " | Bolum: " + bolum + " | Vardiya: " + ") | Deneyim: " + deneyimYili + " yil |" +
+                " Calışma Saati: "+calismaSaati;
     }
     public boolean isMesaiBasindaMi() {
         return this.mesaiBasindaMi;

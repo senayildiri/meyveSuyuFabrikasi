@@ -23,12 +23,12 @@ public class UretimKaydi {
     public UretimKaydi(String meyveAdi, double islenenKg, double teorikLitre,
                        double fireKg, double gercekLitre, double randimanYuzdesi) {
         this.kayitId = kayitSayaci++;
-        this.meyveAdi = meyveAdi;
-        this.islenenKg = islenenKg;
-        this.teorikLitre = teorikLitre;
-        this.fireKg = fireKg;
-        this.gercekLitre = gercekLitre;
-        this.randimanYuzdesi = randimanYuzdesi;
+        setMeyveAdi(meyveAdi);
+        setIslenenKg(islenenKg);
+        setTeorikLitre(teorikLitre);
+        setFireKg(fireKg);
+        setGercekLitre(gercekLitre);
+        setRandimanYuzdesi(randimanYuzdesi);
         this.uretimZamani = LocalDateTime.now();
     }
 
