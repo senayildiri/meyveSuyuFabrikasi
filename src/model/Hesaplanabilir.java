@@ -1,17 +1,14 @@
 package model;
 
-/**
- * Üretime giren meyvelerin teorik meyve suyu, posa (fire) ve
- * gerçek randıman yüzdesi hesaplamalarını zorunlu kılan arayüz (interface).
- */
+// Uretimde kullanilan meyvelerin sivi, fire ve verim hesaplarini standartlastiran arayuz
 public interface Hesaplanabilir {
 
-    // 1. Zorunlu metot: Girilen kilodan teorik olarak kaç litre su çıkacağını hesaplar
+    // Verilen meyve miktarindan (kg) teorik olarak kac litre meyve suyu cikacagini hesaplar
     double teorikSuHesapla(double islenecekKg);
 
-    // 2. Zorunlu metot: Girilen kilodan kaç kg kabuk/posa (fire) çıkacağını hesaplar
+    // Uretim sirasinda ortaya cikacak kabuk, cekirdek ve posa (fire) miktarini hesaplar
     double fireHesapla(double islenecekKg);
 
-    // 3. Zorunlu metot: Teorik beklenti ile makineden çıkan gerçek litreyi kıyaslar (%)
-    double randimanYuzdesiHesapla(double teorikLitre, double gercekLitre);
+    // Beklenen teorik litre ile makineden cikan gercek litreyi kiyaslayip yuzde verimi bulur
+    double verimHesapla(double teorikLitre, double gercekLitre);
 }
