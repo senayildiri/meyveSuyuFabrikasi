@@ -8,6 +8,7 @@ void main() {
     //********** KULLANİCİ *********************
     //********************************************
 
+
     try{
         while (true) {
             System.out.print("Şifre girin: ");
