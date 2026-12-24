@@ -4,8 +4,8 @@ public class Muhendis extends FabrikaPersoneli{
     private String uzmanlikAlani;
     private boolean baslatmaOnayi;
 
-    public Muhendis(String adSoyad, String kullaniciAdi, String sifre, String vardiya, String bolum,String uzmanlikAlani) {
-        super(adSoyad, kullaniciAdi, sifre, vardiya, bolum);
+    public Muhendis(String adSoyad, String kullaniciAdi, String sifre, String vardiya, String bolum,byte deneyimYili, String uzmanlikAlani) {
+        super(adSoyad, kullaniciAdi, sifre, vardiya, bolum, deneyimYili);
         this.uzmanlikAlani= uzmanlikAlani;
         this.baslatmaOnayi= false;
     }
@@ -31,6 +31,10 @@ public class Muhendis extends FabrikaPersoneli{
                 return false;
         }
     }
+    @Override
+    public String toString(){
+        return super.toString()+"|Uzmanlık alanı: "+uzmanlikAlani;
+    }
 
     public boolean isBaslatmaOnayiVarMi() {
         return this.baslatmaOnayi;
@@ -42,5 +46,14 @@ public class Muhendis extends FabrikaPersoneli{
 
     public void baslatmaOnayiniIptalEt() {
         this.baslatmaOnayi= false;
+    }
+    public String getUzmanlikAlani(){
+        return this.uzmanlikAlani;
+    }
+    public void setUzmanlıkAlani(String uzmanlikAlani){
+        if (uzmanlikAlani == null || uzmanlikAlani.trim().isEmpty()) {
+            throw new IllegalArgumentException("Bolum bilgisi bos olamaz!");
+        }
+        this.uzmanlikAlani = uzmanlikAlani.trim();
     }
 }

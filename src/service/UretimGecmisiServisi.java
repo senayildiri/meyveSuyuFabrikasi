@@ -16,7 +16,7 @@ public class UretimGecmisiServisi {
     public void kayitEkle(UretimKaydi kayit) {
         String anahtar = kayit.getMeyveAdi();
 
-        // Girilen meyve adı Map'te yoksa önce boş bir liste oluştur zaten varsa bir şey yapma
+        // Girilen meyve adı Map'te yoksa önce boş bir liste oluştur zaten varsa bir sey yapma
         uretimGecmisi.putIfAbsent(anahtar, new ArrayList<>());
 
         // Listeye yeni kaydı ekle
@@ -64,5 +64,32 @@ public class UretimGecmisiServisi {
 
     public Map<String, List<UretimKaydi>> getUretimGecmisi() {
         return uretimGecmisi;
+    }
+    // Silme: kayitId ile eslesen uretim kaydini listeden siler
+    public boolean kayitSil(int kayitId) {
+        for (Map.Entry<String, List<UretimKaydi>> entry : uretimGecmisi.entrySet()) {
+            List<UretimKaydi> liste = entry.getValue();
+            for (int i = 0; i < liste.size(); i++) {
+                if (liste.get(i).getKayitId() == kayitId) {
+                    liste.remove(i);
+                    if (liste.isEmpty()) {
+                        uretimGecmisi.remove(entry.getKey());
+                    }
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    // Arama: Belirli bir meyveye ait kayitlari dondurur (yoksa bos liste)
+    public List<UretimKaydi> meyveKayitlariniGetir(String meyveAdi) {
+        if (meyveAdi == null) {
+            return new ArrayList<>();
+        }
+        List<UretimKaydi> kayitlar = uretimGecmisi.get(meyveAdi.trim());
+        if (kayitlar == null) {
+            return new ArrayList<>();
+        }
+        return new ArrayList<>(kayitlar);
     }
 }

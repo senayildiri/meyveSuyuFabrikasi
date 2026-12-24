@@ -25,18 +25,22 @@ void main() {
     //**************************************************************
     //              URETIMTHREAD
     //****************************************
-    Thread bant1 = new Thread(new UretimThread("Bant-1", "Elma", 150));
-    Thread bant2 = new Thread(new UretimThread("Bant-2", "Portakal", 200));
+    UretimThread.sayaclariSifirla();
+
+    Thread bant1 = new Thread(new UretimThread("Bant-1 (Elma Hatti)", "Elma", 120.0));
+    Thread bant2 = new Thread(new UretimThread("Bant-2 (Portakal Hatti)", "Portakal", 80.0));
 
     bant1.start();
     bant2.start();
 
-// join(): İki bant da işini bitirmeden menünün devam etmesini bekler
     try {
+        // Ana thread, iki bant da isini bitirene kadar bekler
         bant1.join();
         bant2.join();
     } catch (InterruptedException e) {
-        System.out.println("Bekleme sırasında hata oluştu.");
+        System.out.println("Uretim simülasyonu beklenirken hata olustu.");
+        Thread.currentThread().interrupt();
     }
-    System.out.println("Tüm üretim bantları çalışmasını bitirdi!");
-}
+
+    System.out.println("Tum bantlar bitti! Toplam islem: " + UretimThread.getTamamlananIslemSayisi()
+            + " | Toplam islenen: " + UretimThread.getToplamIslenenKg() + " kg");}
