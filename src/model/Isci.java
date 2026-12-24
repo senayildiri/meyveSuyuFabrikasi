@@ -6,8 +6,8 @@ public class Isci extends FabrikaPersoneli{
     private String calismaHatti;
     private boolean gorevliMi;
 
-    public Isci(String adSoyad, String kullaniciAdi, String sifre, String vardiya, String bolum, String calismaHatti) {
-        super(adSoyad, kullaniciAdi, sifre, vardiya, bolum);
+    public Isci(String adSoyad, String kullaniciAdi, String sifre, String vardiya, String bolum, byte deneyimYili, String calismaHatti) {
+        super(adSoyad, kullaniciAdi, sifre, vardiya, bolum, deneyimYili);
         this.calismaHatti= calismaHatti;
         this.gorevliMi= false;
     }
@@ -32,6 +32,10 @@ public class Isci extends FabrikaPersoneli{
             default:
                 return false;
         }
+    }
+    @Override
+    public String toString(){
+        return super.toString()+"Calışma Hattı: "+calismaHatti;
     }
     public String getCalismaHatti() {
         return this.calismaHatti;

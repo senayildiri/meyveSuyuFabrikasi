@@ -19,31 +19,49 @@ public abstract class Kullanici {
         this.kullaniciId = ++kullaniciSayisi;
 
     }
+    //şifresiz yapıcı metot
+    protected Kullanici(String adSoyad, String kullaniciAdi) {
+        this(adSoyad, kullaniciAdi, "12345"); // Yukaridaki 3 parametreli yapiciyi cagirir
+    }
     public void setSifre(String sifre){
         if(sifre == null || sifre.length() <= 4){
-            System.out.println("Şifreniz 4 karakterden fazla olmalı");
+            throw new IllegalArgumentException("Şifreniz boş olamaz ve 4 karakterden fazla olmalı");
         }
         else{
         this.sifre=sifre;
         }
+    }
+    //toString metodu
+    @Override
+    public String toString(){
+        return "KULLANICI:\nKullanıcı Id:"+kullaniciId+"\tKullanıcı adı:"+kullaniciAdi+
+                "\nAd Soyad: "+adSoyad;
     }
 
     //abstract sınıf alt sınıflar kendilerine göre override edecek
     public abstract String yetkiOzeti();
     public abstract boolean islemYetkisiVarMi(String islemKodu);
 
+    //somut metot
+    public boolean girisDogrula(String girilenSifre) {
+        if (girilenSifre == null || this.sifre == null) {
+            return false;
+        }
+        return this.sifre.equals(girilenSifre);
+    }
+
     //değişkenler private olduğu için getter ve setter metotları
     public int getKullaniciId() {
         return kullaniciId;
     }
     public String getKullaniciAdi(){
-        return this.kullaniciAdi=kullaniciAdi;
+        return this.kullaniciAdi;
     }
     public void setKullaniciAdi(String kullaniciAdi){
         this.kullaniciAdi= kullaniciAdi;
     }
     public String getAdSoyad(){
-        return this.adSoyad=adSoyad;
+        return this.adSoyad;
     }
     public void setAdSoyad(String adSoyad){
         this.adSoyad= adSoyad;
