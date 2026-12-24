@@ -1,18 +1,16 @@
 package model;
 
+import exception.GecersizUretimException;
 import exception.YetersizHammaddeException;
-
 import java.time.LocalDate;
-
 
 //urun sınıfından miras aldı, meyvenin yaş hali
 public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolanabilir, Comparable<MeyveUrunu>{
+    //Başlangıçta 1 kez atanır
     private static final double MIN_SEKER_ORANI;
-    static {
-        // Sınıf belleğe ilk yüklendiğinde sabit eşik değerini hazırlar
-        MIN_SEKER_ORANI = 4.0;
-    }
-
+        static{
+            MIN_SEKER_ORANI= 4.0;
+        }
     private LocalDate sonKullanmaTarihi;
     private double sekerOrani;
     private double suVerimOrani;
@@ -31,7 +29,7 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
         return "Yaş Meyve Hammaddesi";
     }
 
-    //Hesaplanabilirden gelen förmüller
+    //Hesaplanabilirden gelen formüller
     @Override
     public double teorikSuHesapla(double islenecekKg) {
         return islenecekKg* suVerimOrani;
@@ -55,8 +53,8 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
     //Depolanabilirden gelen işlemler
     @Override
     public void stogaEkle(double miktar){
-        if (miktar < 0) {
-            throw new IllegalArgumentException("Miktar 0'dan küçük olamaz!");
+        if (miktar <= 0) {
+            throw new IllegalArgumentException("Miktar 0'dan büyük olmalı!");
         }
         if(getMiktarKg() + miktar > DEPO_KAPASITE){
             throw new IllegalArgumentException("Depo kapasitesi aşıldı!");
@@ -69,7 +67,7 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
     @Override
     public void stoktanDus(double miktar) throws YetersizHammaddeException{
         if(!stokYeterliMi(miktar)){
-            throw new IllegalArgumentException("Depoda yeterli meyve yok!");
+            throw new YetersizHammaddeException("Depoda yeterli meyve yok!");
         }
         setMiktarKg(getMiktarKg()-miktar);
     }
@@ -91,7 +89,7 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
 
     public void setSonKullanmaTarihi(LocalDate sonKullanmaTarihi){
         if(sonKullanmaTarihi == null){
-            throw new IllegalArgumentException("Son kullanma tarihi boş bırakılamaz!");
+            throw new GecersizUretimException("Son kullanma tarihi boş bırakılamaz!");
         }
         this.sonKullanmaTarihi=sonKullanmaTarihi;
     }
@@ -102,7 +100,7 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
 
     public void setSekerOrani(double sekerOrani){
         if(sekerOrani < MIN_SEKER_ORANI || sekerOrani > 100){
-            throw new IllegalArgumentException("Şeker oranı "+ MIN_SEKER_ORANI+ " ile 100 arasında olmalı!");
+            throw new GecersizUretimException("Şeker oranı "+ MIN_SEKER_ORANI+ " ile 100 arasında olmalı!");
         }
         this.sekerOrani=sekerOrani;
     }
@@ -114,7 +112,7 @@ public abstract class MeyveUrunu extends Urun implements Hesaplanabilir,Depolana
     public void setSuVerimOrani(double suVerimOrani){
         //ondalık tuttuğumuz için 0 1 arasında olmalı
         if(suVerimOrani <= 0 || suVerimOrani >1){
-            throw new IllegalArgumentException("Su verimi 0 ile 1 arasında olmalıdır!");
+            throw new GecersizUretimException("Su verimi 0 ile 1 arasında olmalıdır!");
         }
         this.suVerimOrani=suVerimOrani;
     }

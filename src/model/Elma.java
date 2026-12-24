@@ -7,7 +7,7 @@ public class Elma extends MeyveUrunu{
 
     public Elma(String elmaCinsi, double miktarKg, LocalDate girisTarihi, double sekerOrani){
         //meyveurunu nden superle alma ve raf örünü 20 gün yapar
-        super(elmaCinsi + "Elma", miktarKg, girisTarihi, girisTarihi.plusDays(20), sekerOrani, 0.70);
+        super(elmaCinsi + " Elma", miktarKg, girisTarihi, girisTarihi.plusDays(20), sekerOrani, 0.70);
         this.elmaCinsi=elmaCinsi;
     }
 
@@ -26,6 +26,10 @@ public class Elma extends MeyveUrunu{
         this.elmaCinsi=elmaCinsi;
     }
 
+    @Override
+    public String toString(){
+        return super.toString()+ "Cinsi: "+ elmaCinsi;
+    }
 
 
 

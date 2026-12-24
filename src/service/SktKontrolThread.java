@@ -22,7 +22,7 @@ public class SktKontrolThread extends Thread{
 
         for(MeyveUrunu meyve: meyveler){
             try{
-                //Taramanın arka planda adım adım ilerleğini görmek için yarım saniye bekler
+                //Taramanın arka planda adım adım ilerlediğini görmek için yarım saniye bekler
                 Thread.sleep(500);
             }catch(InterruptedException e){
                 //Thread uyurken dışarıdan kesilirse program çökmeden durur
@@ -33,9 +33,9 @@ public class SktKontrolThread extends Thread{
 
             //Skt geçmiş mi diye bakar, geçmemişse 3 gün içinde dolacak mı diye bakar
             if(skt.isBefore(bugun)){
-                System.out.println("UYARI! SKT GEÇMİŞ"+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ " )"+ " SKT: "+ skt);
+                System.out.println("UYARI! SKT GEÇMİŞ"+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ ")"+ " SKT: "+ skt);
             }else if(skt.isBefore(ucGunSonra)){
-                System.out.println("[DİKKAT! YAKLAŞAN SKT]"+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ " )"+ " SKT: "+ skt);
+                System.out.println("[DİKKAT! YAKLAŞAN SKT]"+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ ")"+ " SKT: "+ skt);
             }
         }
         System.out.println("[SKT kontrolü] Tarama başarıyla tamamlandı");

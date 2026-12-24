@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-//Verileri.txt dosyasına kaydetmek ve dosyadan okumak için yardımcı sınıf
+//Verileri .txt dosyasına kaydetmek ve dosyadan okumak için yardımcı sınıf
 public class DosyaYoneticisi {
     //File.separator dosya yolunu işletim sistemine uygun şekilde oluşturur
     private static final String VARSAYILAN_DOSYA_YOLU= "data"+ File.separator+ "stok_kayitlari.txt";
@@ -35,7 +35,7 @@ public class DosyaYoneticisi {
         List<String> okunanSatirlar= new ArrayList<>();
         File dosya= new File(VARSAYILAN_DOSYA_YOLU);
 
-        //Dosya oluşturulmamışsa haya vermeden boş liste döndürür
+        //Dosya oluşturulmamışsa hata vermeden boş liste döndürür
         if(!dosya.exists()){
             System.out.println("Kayıt dosyası bulunamadı, yeni liste başlatılıyor");
             return okunanSatirlar;

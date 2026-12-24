@@ -60,10 +60,10 @@ public class StokKutu<T extends Depolanabilir> {
     public static void listeOzetiYazdir(List<?> liste){
         if(liste==null){
             System.out.println("Liste boş.");
-            //retun ile çağıran yere geri dön, alta geçmemesi için
+            //retun ile çağıran yere geri dön, alt satıra geçmemesi için
             return;
         }
-        System.out.println("Toplam kayıtlı sayısı: "+ liste.size());
+        System.out.println("Toplam kayıt sayısı: "+ liste.size());
     }
 
 

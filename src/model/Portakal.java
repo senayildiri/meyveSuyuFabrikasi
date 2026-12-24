@@ -22,6 +22,10 @@ public class Portakal extends MeyveUrunu{
         return sikmalikMi;
     }
 
+    @Override
+    public String toString(){
+        return super.toString()+ "Sıkmalık mı: "+ (sikmalikMi? "Evet": "Hayır");
+    }
 
 
 }

@@ -20,7 +20,7 @@ public class SiselenmisMeyveSuyu extends Urun implements Depolanabilir{
         setBirimFiyat(birimFiyat);
     }
 
-    //urundeki abstract metortları doldurma
+    //urundeki abstract metotları doldurma
     @Override
     //bilgi getiren metotlar get ile override edilir
     public String getUrunKategorisi(){
@@ -36,14 +36,14 @@ public class SiselenmisMeyveSuyu extends Urun implements Depolanabilir{
     @Override
     public void stogaEkle(double miktar){
         if(miktar<=0){
-            throw new IllegalArgumentException("Eklenecek miktar 0'dan küçük olamaz!");
+            throw new IllegalArgumentException("Eklenecek miktar 0'dan büyük olmalı!");
         }
         if(getMiktarKg() +miktar >DEPO_KAPASITE){
             throw new IllegalArgumentException("Depo kapasitesi aşıldı!");
         }
         setMiktarKg(getMiktarKg()+miktar);
         //eklenen litreye göre sise adedini güncelleme
-        //
+        //double'ı tam sayıya çevirdik yarım şişe olmasın diye
         this.siseAdedi=(int)(getMiktarKg()/siseHacmi);
     }
 
@@ -62,14 +62,13 @@ public class SiselenmisMeyveSuyu extends Urun implements Depolanabilir{
         return  istenenMiktar>0 && getMiktarKg()>=istenenMiktar;
     }
 
-
     public MeyveTuru getMeyveTuru() {
         return meyveTuru;
     }
 
     public void setMeyveTuru(MeyveTuru meyveTuru){
         if(meyveTuru == null){
-        throw new IllegalArgumentException("Meyve turu boş bırakılamaz!");
+        throw new IllegalArgumentException("Meyve türü boş bırakılamaz!");
         }
         this.meyveTuru=meyveTuru;
     }
@@ -80,17 +79,17 @@ public class SiselenmisMeyveSuyu extends Urun implements Depolanabilir{
 
     public void setSiseHacmi(double siseHacmi){
         if(siseHacmi<=0){
-            throw new IllegalArgumentException("Şişe hacmi 0 dan büyük olmalıdır!");
+            throw new IllegalArgumentException("Şişe hacmi 0'dan büyük olmalıdır!");
         }
         this.siseHacmi=siseHacmi;
     }
 
-    public double getSiseAdedi(){
+    public int getSiseAdedi(){
         return siseAdedi;
     }
 
     public void setSiseAdedi(int siseAdedi){
-        if(siseAdedi<=0){
+        if(siseAdedi< 0){
             throw new IllegalArgumentException("Şişe adedi negatif olamaz!");
         }
         this.siseAdedi=siseAdedi;
@@ -101,18 +100,17 @@ public class SiselenmisMeyveSuyu extends Urun implements Depolanabilir{
     }
 
     public void setBirimFiyat(double birimFiyat){
-        if(birimFiyat<0){
+        if(birimFiyat< 0){
             throw new IllegalArgumentException("Birim fiyat negatif olamaz!");
         }
-        this.birimFiyat=birimFiyat;
+        this.birimFiyat= birimFiyat;
     }
 
     //urundeki metodu ezdikten sonra super ile çağırıp üzerine ekleme yapıyoruz
     @Override
     public String toString(){
-        return  super.toString() + " Tür: "+ " Şişe adedi : "+ siseAdedi+ "adet";
+        return  super.toString() + " Tür: "+ meyveTuru+ " Şişe adedi : "+ siseAdedi+ " adet";
     }
-
 
 
 
