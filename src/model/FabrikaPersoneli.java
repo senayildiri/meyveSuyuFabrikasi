@@ -26,8 +26,9 @@ public class FabrikaPersoneli extends Kullanici{
     public boolean islemYetkisiVarMi(String islemKodu) {
         return false;
     }
+    @Override
     public String toString(){
-        return super.toString()+ " | Bolum: " + bolum + " | Vardiya: " + ") | Deneyim: " + deneyimYili + " yil |" +
+        return super.toString()+ " | Bolum: " + bolum + " | Vardiya: " +vardiya+ ") | Deneyim: " + deneyimYili + " yil |" +
                 " Calışma Saati: "+calismaSaati;
     }
     public boolean isMesaiBasindaMi() {
