@@ -26,7 +26,7 @@ public class UretimThread implements Runnable {
 
         // synchronized blok: Iki hat ayni anda ortak toplam sayaclara erisip veriyi bozmasin
         synchronized (KILIT) {
-            System.out.println("[" + hatAdi + "] Depo kilidini aldi, meyveler sikiliyor...");
+            System.out.println("[" + hatAdi + "] Depo kilidini aldi, meyveler sıkılıyor...");
             try {
                 // Islem suresini simule etmek icin 1.5 saniye beklet (1500 ms)
                 Thread.sleep(1500);

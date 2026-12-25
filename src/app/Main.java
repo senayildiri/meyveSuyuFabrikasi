@@ -633,9 +633,9 @@ public class Main {
         }
     }
     private static void kullanicilariHazirla() {
-        kullanicilar.add(new Muhendis("Ahmet Yılmaz", "muhendis", "12345",
+        kullanicilar.add(new Muhendis("Nisa Gezer", "muhendis", "12345",
                 "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği"));
-        kullanicilar.add(new Isci("Mehmet Demir", "isci", "54321",
+        kullanicilar.add(new Isci("Arda Demir", "isci", "54321",
                 "Akşam", "Dolum", (byte) 3, "HAT-1"));
     }
     // Tüm kullanıcıları ve mesai/saat bilgilerini listeler
