@@ -112,10 +112,6 @@ public class Main {
     // ---- GİRİŞ VE MENÜ ----
 
     private static Kullanici girisYap() {
-        Kullanici muhendis = new Muhendis("Nisa Gezer", "muhendis", "12345",
-                "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği");
-        Kullanici isci = new Isci("Sena Demir", "isci", "54321",
-                "Akşam", "Dolum", (byte) 3, "HAT-1");
 
         System.out.println("1 - Mühendis (şifre: 12345)");
         System.out.println("2 - İşçi (şifre: 54321)");
@@ -124,7 +120,7 @@ public class Main {
             return null;
         }
 
-        Kullanici secilen = (rol == 1) ? muhendis : isci;
+        Kullanici secilen = kullanicilar.get(rol - 1);
         System.out.print("Şifre: ");
         String sifre = sc.nextLine().trim();
 
