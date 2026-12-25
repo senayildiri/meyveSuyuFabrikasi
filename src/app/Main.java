@@ -93,7 +93,7 @@ public class Main {
                 case 11:
                     personelListele();
                     break;
-                case 13:
+                case 12:
                     personelEkle();
                     break;
                 case 0:
