@@ -546,7 +546,7 @@ public class Main {
                 } else if (satir.startsWith("KAYIT;") && p.length >= 7) {
                     gecmis.kayitEkle(new UretimKaydi(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5]), Double.parseDouble(p[6])));
                 }
-            } catch (NumberFormatException | DateTimeParseException | IllegalArgumentException | GecersizUretimException e) {
+            } catch ( DateTimeParseException | IllegalArgumentException | GecersizUretimException e) {
                 Yardimci.uyariYaz("Hatalı satır atlandı: " + satir);
             }
         }
