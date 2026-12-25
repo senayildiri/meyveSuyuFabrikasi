@@ -28,7 +28,7 @@ public class Elma extends MeyveUrunu{
 
     @Override
     public String toString(){
-        return super.toString()+ "Cinsi: "+ elmaCinsi;
+        return super.toString()+ " Cinsi: "+ elmaCinsi;
     }
 
 

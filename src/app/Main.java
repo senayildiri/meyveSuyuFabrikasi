@@ -10,6 +10,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 
 // Meyve suyu fabrikasının konsol menüsünü çalıştıran ana sınıf
@@ -426,7 +429,7 @@ public class Main {
         }
     }
 
-    // ---- 8, 9, 10. THREAD'LER VE ÖZET ----
+    //8, 9, 10. THREAD'LER VE ÖZET
 
     private static void sktKontrol() {
         if (meyveler.isEmpty()) {
@@ -453,14 +456,12 @@ public class Main {
 
     private static void simulasyon() {
         UretimThread.sayaclariSifirla();
-        Thread hat1 = new Thread(new UretimThread("Hat-1 (Elma)", "Elma", 120.0));
-        Thread hat2 = new Thread(new UretimThread("Hat-2 (Portakal)", "Portakal", 85.0));
-
-        hat1.start();
-        hat2.start();
+        ExecutorService havuz = Executors.newFixedThreadPool(2);
+        havuz.submit(new UretimThread("Hat-1 (Elma)", "Elma", 120.0));
+        havuz.submit(new UretimThread("Hat-2 (Portakal)", "Portakal", 85.0));
+        havuz.shutdown();
         try {
-            hat1.join();
-            hat2.join();
+            havuz.awaitTermination(10, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Yardimci.hataYaz("Simülasyon kesildi.");
         }
@@ -488,6 +489,11 @@ public class Main {
             }
             float ortalama = (float) (toplam / kayitlar.size()); // explicit dönüşüm
             System.out.println("Ortalama randıman: %" + ortalama);
+            List<UretimKaydi> dusukler = gecmis.dusukRandimanlariBul(MIN_RANDIMAN);
+            System.out.println("Düşük randımanlı (<%" + MIN_RANDIMAN + ") kayıt sayısı: " + dusukler.size());
+            for (UretimKaydi d : dusukler) {
+                System.out.println("  - " + d);
+            }
         }
 
         long gecenSaniye = (System.currentTimeMillis() - BASLANGIC_ZAMANI) / 1000;

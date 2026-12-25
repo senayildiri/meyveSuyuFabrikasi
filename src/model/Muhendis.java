@@ -33,7 +33,7 @@ public class Muhendis extends FabrikaPersoneli{
     }
     @Override
     public String toString(){
-        return super.toString()+"|Uzmanlık alanı: "+uzmanlikAlani;
+        return super.toString()+" | Uzmanlık alanı: "+uzmanlikAlani;
     }
 
     public boolean isBaslatmaOnayiVarMi() {

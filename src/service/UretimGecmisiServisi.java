@@ -2,6 +2,7 @@ package service;
 
 import model.UretimKaydi;
 import java.util.*;
+import java.util.stream.Collectors;
 
 // Üretim geçmişini Map yapısında saklayan ve randıman yüzdesine göre sıralama işlemlerini yapan servis sınıfı.
 
@@ -12,6 +13,10 @@ public class UretimGecmisiServisi {
 
     // İç içe koleksiyon: Anahtar = Meyve Adı, Değer = O meyvenin üretim kayıtları listesi
     private Map<String, List<UretimKaydi>> uretimGecmisi = new HashMap<>();
+
+    // Dışarıdan new ile yeni nesne üretilmesini engeller (Singleton)
+    private UretimGecmisiServisi() {
+    }
 
     public static UretimGecmisiServisi getInstance() {
         if (instance == null) {
@@ -100,4 +105,12 @@ public class UretimGecmisiServisi {
         }
         return new ArrayList<>(kayitlar);
     }
+
+    //Lambda ve Stream ile verilen eşiğin altındaki kayıtları filtreler
+    public List<UretimKaydi> dusukRandimanlariBul(double esik) {
+        return tumKayitlariGetir().stream()
+                .filter(k -> k.getRandimanYuzdesi() < esik)
+                .collect(Collectors.toList());
+    }
+
 }

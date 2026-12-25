@@ -35,7 +35,7 @@ public class Isci extends FabrikaPersoneli{
     }
     @Override
     public String toString(){
-        return super.toString()+"Calışma Hattı: "+calismaHatti;
+        return super.toString()+" Calışma Hattı: "+calismaHatti;
     }
     public String getCalismaHatti() {
         return this.calismaHatti;

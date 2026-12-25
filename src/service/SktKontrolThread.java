@@ -33,9 +33,9 @@ public class SktKontrolThread extends Thread{
 
             //Skt geçmiş mi diye bakar, geçmemişse 3 gün içinde dolacak mı diye bakar
             if(skt.isBefore(bugun)){
-                System.out.println("UYARI! SKT GEÇMİŞ"+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ ")"+ " SKT: "+ skt);
+                System.out.println("[UYARI! SKT GEÇMİŞ] "+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ ")"+ " SKT: "+ skt);
             }else if(skt.isBefore(ucGunSonra)){
-                System.out.println("[DİKKAT! YAKLAŞAN SKT]"+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ ")"+ " SKT: "+ skt);
+                System.out.println("[DİKKAT! YAKLAŞAN SKT] "+ meyve.getUrunAdi()+ " (ID: "+ meyve.getUrunId()+ ")"+ " SKT: "+ skt);
             }
         }
         System.out.println("[SKT kontrolü] Tarama başarıyla tamamlandı");
