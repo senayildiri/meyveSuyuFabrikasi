@@ -28,9 +28,11 @@ public class Main {
     // meyveler listesini tutan generic kutu (ekleme/silme meyveler listesine de yansır)
     private static StokKutu<MeyveUrunu> depoKutusu = new StokKutu<>("Yaş Meyve Deposu", meyveler);
     private static UretimGecmisiServisi gecmis = UretimGecmisiServisi.getInstance();
+    private static List<Kullanici> kullanicilar = new ArrayList<>();
     private static Kullanici aktifKullanici;
 
     public static void main(String[] args) {
+        kullanicilariHazirla();
         dosyadanYukle();
 
         Yardimci.bilgiYaz("Meyve Suyu Fabrikası Sistemi");
@@ -85,6 +87,12 @@ public class Main {
                 case 10:
                     ozetGoster();
                     break;
+                case 11:
+                    personelListele();
+                    break;
+                case 13:
+                    personelEkle();
+                    break;
                 case 0:
                     dosyayaKaydet();
                     Yardimci.basariYaz("Veriler kaydedildi. Çıkış yapıldı.");
@@ -101,9 +109,9 @@ public class Main {
     // ---- GİRİŞ VE MENÜ ----
 
     private static Kullanici girisYap() {
-        Kullanici muhendis = new Muhendis("Ahmet Yılmaz", "muhendis", "12345",
+        Kullanici muhendis = new Muhendis("Nisa Gezer", "muhendis", "12345",
                 "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği");
-        Kullanici isci = new Isci("Mehmet Demir", "isci", "54321",
+        Kullanici isci = new Isci("Sena Demir", "isci", "54321",
                 "Akşam", "Dolum", (byte) 3, "HAT-1");
 
         System.out.println("1 - Mühendis (şifre: 12345)");
@@ -136,6 +144,8 @@ public class Main {
         System.out.println("8  - SKT kontrolü");
         System.out.println("9  - Eş zamanlı üretim simülasyonu");
         System.out.println("10 - Vardiya tablosu ve özet");
+        System.out.println("11 - Personelleri listele");
+        System.out.println("12 - Yeni personel ekle");
         System.out.println("0  - Kaydet ve çık");
     }
 
@@ -618,6 +628,73 @@ public class Main {
             } else {
                 System.out.println("- " + m);
             }
+        }
+    }
+    private static void kullanicilariHazirla() {
+        kullanicilar.add(new Muhendis("Ahmet Yılmaz", "muhendis", "12345",
+                "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği"));
+        kullanicilar.add(new Isci("Mehmet Demir", "isci", "54321",
+                "Akşam", "Dolum", (byte) 3, "HAT-1"));
+    }
+    // Tüm kullanıcıları ve mesai/saat bilgilerini listeler
+    private static void personelListele() {
+        System.out.println(Yardimci.MAVI + "--- PERSONEL LİSTESİ ---" + Yardimci.SIFIRLA);
+        for (Kullanici k : kullanicilar) {
+            System.out.println(k);
+            System.out.println("   Yetki: " + k.yetkiOzeti());
+            if (k instanceof FabrikaPersoneli) {
+                FabrikaPersoneli p = (FabrikaPersoneli) k;
+                String durum = p.isMesaiBasindaMi() ? "Mesaide" : "Mesai dışında";
+                System.out.println("   Durum: " + durum + " | Çalışma saati: " + p.getCalismaSaati());
+            }
+        }
+        System.out.println("Toplam kullanıcı: " + Kullanici.getKullaniciSayisi());
+    }
+    // Listeye yeni mühendis veya işçi ekler
+    private static void personelEkle() {
+        System.out.println("1 - Mühendis | 2 - İşçi");
+        int rol = intAl("Tür: ", 1, 2);
+
+        System.out.print("Ad soyad: ");
+        String adSoyad = sc.nextLine().trim();
+        System.out.print("Kullanıcı adı: ");
+        String kAdi = sc.nextLine().trim();
+
+        if (adSoyad.isEmpty() || kAdi.isEmpty()) {
+            Yardimci.hataYaz("Ad soyad ve kullanıcı adı boş olamaz.");
+            return;
+        }
+
+        for (Kullanici k : kullanicilar) {
+            if (k.getKullaniciAdi().equalsIgnoreCase(kAdi)) {
+                Yardimci.hataYaz("Bu kullanıcı adı zaten kayıtlı.");
+                return;
+            }
+        }
+
+        System.out.print("Şifre (en az 5 karakter): ");
+        String sifre = sc.nextLine().trim();
+        System.out.print("Vardiya (Sabah/Akşam/Gece): ");
+        String vardiya = sc.nextLine().trim();
+        System.out.print("Bölüm: ");
+        String bolum = sc.nextLine().trim();
+        byte deneyim = (byte) intAl("Deneyim yılı (0 - 60): ", 0, 60);
+
+        try {
+            Kullanici yeni;
+            if (rol == 1) {
+                System.out.print("Uzmanlık alanı: ");
+                String uzmanlik = sc.nextLine().trim();
+                yeni = new Muhendis(adSoyad, kAdi, sifre, vardiya, bolum, deneyim, uzmanlik);
+            } else {
+                System.out.print("Çalışma hattı (örn: HAT-2): ");
+                String hat = sc.nextLine().trim();
+                yeni = new Isci(adSoyad, kAdi, sifre, vardiya, bolum, deneyim, hat);
+            }
+            kullanicilar.add(yeni);
+            Yardimci.basariYaz("Personel eklendi: " + yeni.getAdSoyad());
+        } catch (IllegalArgumentException e) {
+            Yardimci.hataYaz(e.getMessage());
         }
     }
 
