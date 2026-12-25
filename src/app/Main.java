@@ -101,7 +101,7 @@ public class Main {
                     Yardimci.basariYaz("Veriler kaydedildi. Çıkış yapıldı.");
                     break;
                 default:
-                    Yardimci.uyariYaz("0 ile 10 arasında bir sayı girin.");
+                    Yardimci.uyariYaz("0 ile 12 arasında bir sayı girin.");
                     break;
             }
         } while (secim != 0);
