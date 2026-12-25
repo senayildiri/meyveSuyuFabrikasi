@@ -9,9 +9,4 @@ public class GecersizUretimException extends RuntimeException {
     public GecersizUretimException(String mesaj) {
         super(mesaj);
     }
-
-    // Hem mesaj hem de hatanın sebebini alan yapıcı metot
-    public GecersizUretimException(String mesaj, Throwable sebep) {
-        super(mesaj, sebep);
-    }
 }

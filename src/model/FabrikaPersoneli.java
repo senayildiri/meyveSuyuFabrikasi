@@ -28,7 +28,7 @@ public class FabrikaPersoneli extends Kullanici{
     }
     @Override
     public String toString(){
-        return super.toString()+ " | Bolum: " + bolum + " | Vardiya: " +vardiya+ ") | Deneyim: " + deneyimYili + " yil |" +
+        return super.toString()+ " | Bolum: " + bolum + " | Vardiya: " +vardiya+ "| Deneyim: " + deneyimYili + " yil |" +
                 " Calışma Saati: "+calismaSaati;
     }
     public boolean isMesaiBasindaMi() {
@@ -55,6 +55,9 @@ public class FabrikaPersoneli extends Kullanici{
     }
     public String getVardiya() {
         return this.vardiya;
+    }
+    public byte getDeneyimYili() {
+        return this.deneyimYili;
     }
     public void setVardiya(String vardiya) {
         if (vardiya == null || vardiya.trim().isEmpty()) {

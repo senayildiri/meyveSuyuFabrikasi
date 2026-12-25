@@ -1,6 +1,7 @@
 package app;
 
-import exception.*;
+import exception.GecersizUretimException;
+import exception.YetersizHammaddeException;
 import model.*;
 import service.*;
 import util.*;
@@ -10,38 +11,47 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
-// Meyve suyu fabrikası konsol menüsünü ve tüm işlemleri yöneten ana sınıf
+// Meyve suyu fabrikasının konsol menüsünü çalıştıran ana sınıf
 public class Main {
 
     private static Scanner sc = new Scanner(System.in);
     private static final DateTimeFormatter TARIH_FORMATI = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
     private static final short MIN_RANDIMAN = 75;
-    private static final long BASLANGIC_MS = System.currentTimeMillis();
+    private static final long BASLANGIC_ZAMANI = System.currentTimeMillis();
 
     private static List<MeyveUrunu> meyveler = new ArrayList<>();
     private static List<SiselenmisMeyveSuyu> siseler = new ArrayList<>();
     private static Set<Urun> urunSeti = new HashSet<>();
 
+    // meyveler listesini tutan generic kutu (ekleme/silme meyveler listesine de yansır)
     private static StokKutu<MeyveUrunu> depoKutusu = new StokKutu<>("Yaş Meyve Deposu", meyveler);
-    private static UretimGecmisiServisi gecmis = new UretimGecmisiServisi();
+    private static UretimGecmisiServisi gecmis = UretimGecmisiServisi.getInstance();
     private static Kullanici aktifKullanici;
 
-    // Program buradan başlar
     public static void main(String[] args) {
         dosyadanYukle();
 
-        Yardimci.bilgiYaz("Meyve Suyu Üretim Tesisi");
+        Yardimci.bilgiYaz("Meyve Suyu Fabrikası Sistemi");
         aktifKullanici = girisYap();
         if (aktifKullanici == null) {
-            Yardimci.uyariYaz("Giriş yapılamadı, kapatılıyor.");
             return;
         }
         Yardimci.basariYaz("Hoş geldiniz! " + aktifKullanici.yetkiOzeti());
 
-        int secim;
+        int secim = -1;
         do {
             menuYazdir();
-            secim = menuSecimOku();
+            System.out.print("Seçiminiz: ");
+            try {
+                secim = sc.nextInt();
+                sc.nextLine(); // enter karakterini temizle
+            } catch (InputMismatchException e) {
+                sc.nextLine();
+                Yardimci.hataYaz("Lütfen sadece sayı girin.");
+                secim = -1;
+                continue;
+            }
 
             switch (secim) {
                 case 1:
@@ -66,17 +76,17 @@ public class Main {
                     gecmis.gecmisiYazdir();
                     break;
                 case 8:
-                    sktKontrolEt();
+                    sktKontrol();
                     break;
                 case 9:
-                    hatSimulasyonu();
+                    simulasyon();
                     break;
                 case 10:
-                    vardiyaVeOzet();
+                    ozetGoster();
                     break;
                 case 0:
                     dosyayaKaydet();
-                    Yardimci.basariYaz("Kaydedildi, çıkılıyor.");
+                    Yardimci.basariYaz("Veriler kaydedildi. Çıkış yapıldı.");
                     break;
                 default:
                     Yardimci.uyariYaz("0 ile 10 arasında bir sayı girin.");
@@ -87,27 +97,25 @@ public class Main {
         sc.close();
     }
 
-    // Kullanıcı rolünü seçip şifre kontrolü yapar
+    // ---- GİRİŞ VE MENÜ ----
+
     private static Kullanici girisYap() {
-        Kullanici muhendis = new Muhendis("Ahmet Yılmaz", "muhendis", "12345", "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği");
-        Kullanici isci = new Isci("Mehmet Demir", "isci", "54321", "Akşam", "Dolum", (byte) 3, "HAT-1");
+        Kullanici muhendis = new Muhendis("Ahmet Yılmaz", "muhendis", "12345",
+                "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği");
+        Kullanici isci = new Isci("Mehmet Demir", "isci", "54321",
+                "Akşam", "Dolum", (byte) 3, "HAT-1");
 
         System.out.println("1 - Mühendis (şifre: 12345)");
         System.out.println("2 - İşçi (şifre: 54321)");
-        int rol = intOku("Rol (çıkış 0): ", 0, 2);
+        int rol = intAl("Rol seçimi (çıkış 0): ", 0, 2);
         if (rol == 0) {
             return null;
         }
 
-        Kullanici secilen;
-        if (rol == 1) {
-            secilen = muhendis;
-        } else {
-            secilen = isci;
-        }
-
+        Kullanici secilen = (rol == 1) ? muhendis : isci;
         System.out.print("Şifre: ");
         String sifre = sc.nextLine().trim();
+
         if (!secilen.girisDogrula(sifre)) {
             Yardimci.hataYaz("Şifre yanlış!");
             return null;
@@ -115,7 +123,6 @@ public class Main {
         return secilen;
     }
 
-    // Ana menüyü ekrana yazar
     private static void menuYazdir() {
         System.out.println("\n" + Yardimci.MAVI + "--- ANA MENÜ ---" + Yardimci.SIFIRLA);
         System.out.println("1  - Yaş meyve ekle");
@@ -125,62 +132,58 @@ public class Main {
         System.out.println("5  - Meyve kaydı sil");
         System.out.println("6  - Meyve ara");
         System.out.println("7  - Üretim geçmişi");
-        System.out.println("8  - SKT kontrolü yap");
+        System.out.println("8  - SKT kontrolü");
         System.out.println("9  - Eş zamanlı üretim simülasyonu");
         System.out.println("10 - Vardiya tablosu ve özet");
         System.out.println("0  - Kaydet ve çık");
     }
 
-    // Menü seçimini alır, harf girilirse çökmeyi önler
-    private static int menuSecimOku() {
-        while (true) {
-            System.out.print("Seçim: ");
-            try {
-                int s = sc.nextInt();
-                sc.nextLine();
-                return s;
-            } catch (InputMismatchException e) {
-                sc.nextLine();
-                Yardimci.hataYaz("Lütfen sayı girin.");
-            }
-        }
-    }
+    // ---- 1. MEYVE EKLEME ----
 
-    // 1 - Depoya yeni meyve ekler
     private static void meyveEkle() {
-        try {
-            MeyveTuru tur = turSec();
-            double kg = doubleOku("Miktar (kg): ", 0.1, Depolanabilir.DEPO_KAPASITE);
-            double seker = doubleOku("Şeker oranı (4-100): ");
-            LocalDate tarih = tarihOku("Giriş tarihi (gg.AA.yyyy, bugün için boş bırak): ");
+        System.out.println("1 - Elma | 2 - Portakal | 3 - Karpuz");
+        int turSecim = intAl("Meyve türü: ", 1, 3);
+        double kg = doubleAl("Miktar (kg): ", 0.1);
+        if (kg > Depolanabilir.DEPO_KAPASITE) {
+            Yardimci.hataYaz("Depo kapasitesi aşıldı! (Maks: " + Depolanabilir.DEPO_KAPASITE + " kg)");
+            return;
+        }
 
+        double seker = doubleAl("Şeker oranı (4 - 100): ");
+        int gunOnce = intAl("Kaç gün önce geldi? (Bugün için 0): ", 0, 365);
+        LocalDate tarih = LocalDate.now().minusDays(gunOnce);
+
+        try {
             MeyveUrunu yeni;
-            if (tur == MeyveTuru.ELMA) {
+            if (turSecim == 1) {
                 System.out.print("Elma cinsi: ");
                 String cins = sc.nextLine().trim();
                 if (cins.isEmpty()) {
                     cins = "Standart";
                 }
                 yeni = new Elma(cins, kg, tarih, seker);
-            } else if (tur == MeyveTuru.PORTAKAL) {
-                yeni = new Portakal(kg, tarih, seker, evetHayir("Sıkmalık mı? (E/H): "));
+            } else if (turSecim == 2) {
+                boolean sikmalik = evetMi("Sıkmalık mı? (E/H): ");
+                yeni = new Portakal(kg, tarih, seker, sikmalik);
             } else {
-                yeni = new Karpuz(kg, tarih, seker, evetHayir("Çekirdeksiz mi? (E/H): "));
+                boolean cekirdeksiz = evetMi("Çekirdeksiz mi? (E/H): ");
+                yeni = new Karpuz(kg, tarih, seker, cekirdeksiz);
             }
 
             depoKutusu.urunEkle(yeni);
             urunSeti.add(yeni);
             Yardimci.basariYaz("Eklendi: " + yeni);
-            Yardimci.bilgiYaz("SKT: " + yeni.getSonKullanmaTarihi().format(TARIH_FORMATI));
+            System.out.println("Tahmini SKT: " + yeni.getSonKullanmaTarihi().format(TARIH_FORMATI));
             dosyayaKaydet();
         } catch (GecersizUretimException e) {
             Yardimci.hataYaz(e.getMessage());
         } catch (Exception e) {
-            Yardimci.hataYaz("Kayıt sırasında hata: " + e.getMessage());
+            Yardimci.hataYaz("Beklenmeyen hata: " + e.getMessage());
         }
     }
 
-    // 2 - Meyve sıkar, teorik/fire ve randıman hesaplayıp şişe stoğuna ekler
+    // ---- 2. ÜRETİM VE RANDIMAN ----
+
     private static void uretimYap() {
         if (meyveler.isEmpty()) {
             Yardimci.uyariYaz("Depoda meyve yok.");
@@ -188,7 +191,7 @@ public class Main {
         }
 
         meyveListele(meyveler, true);
-        int id = intOku("İşlenecek meyve ID: ");
+        int id = intAl("İşlenecek meyve ID: ");
         MeyveUrunu secilen = meyveBul(id);
         if (secilen == null) {
             Yardimci.hataYaz("Bu ID bulunamadı.");
@@ -196,7 +199,7 @@ public class Main {
         }
 
         try {
-            double kg = doubleOku("İşlenecek miktar (kg): ");
+            double kg = doubleAl("İşlenecek miktar (kg): ");
             if (kg <= 0) {
                 throw new GecersizUretimException("Miktar 0'dan büyük olmalı!");
             }
@@ -204,25 +207,32 @@ public class Main {
             Depolanabilir depo = secilen;
             Hesaplanabilir hesap = secilen;
 
-            // Gerçek çıktıyı sormadan önce stok yetiyor mu bakılır
+            // Stok yetersizse çıktı sormadan önce hata fırlat
             if (!depo.stokYeterliMi(kg)) {
                 stokDus(depo, kg);
             }
 
             double teorik = hesap.teorikSuHesapla(kg);
             double fire = hesap.fireHesapla(kg);
-            System.out.println("Teorik su: " + String.format("%.2f", teorik) + " L | Fire: " + String.format("%.2f", fire) + " kg");
+            System.out.println("Beklenen meyve suyu: " + teorik + " L | Fire: " + fire + " kg");
 
-            double gercek = doubleOku("Çıkan meyve suyu (L): ");
+            double gercek = doubleAl("Çıkan meyve suyu (L): ");
             double randiman = hesap.verimHesapla(teorik, gercek);
 
-            MeyveTuru tur = turBul(secilen);
+            MeyveTuru tur = MeyveTuru.KARPUZ;
+            if (secilen instanceof Elma) {
+                tur = MeyveTuru.ELMA;
+            } else if (secilen instanceof Portakal) {
+                tur = MeyveTuru.PORTAKAL;
+            }
+
+            // Hatalı randıman varsa stok düşmeden önce yakalansın
             UretimKaydi kayit = new UretimKaydi(tur.getTurAdi(), kg, teorik, fire, gercek, randiman);
 
             stokDus(depo, kg);
             gecmis.kayitEkle(kayit);
             if (gercek > 0) {
-                siseGuncelle(tur, gercek);
+                siseEkle(tur, gercek);
             }
 
             if (aktifKullanici instanceof Muhendis) {
@@ -248,19 +258,17 @@ public class Main {
         } catch (GecersizUretimException e) {
             Yardimci.hataYaz(e.getMessage());
         } catch (Exception e) {
-            Yardimci.hataYaz("Üretimde hata oluştu: " + e.getMessage());
+            Yardimci.hataYaz("Üretim sırasında hata: " + e.getMessage());
         } finally {
-            Yardimci.bilgiYaz("Üretim işlemi sonlandı.");
+            Yardimci.bilgiYaz("Üretim işlemi tamamlandı.");
         }
     }
 
-    // Checked hatayı çağıran metoda iletir
     private static void stokDus(Depolanabilir urun, double miktar) throws YetersizHammaddeException {
         urun.stoktanDus(miktar);
     }
 
-    // Şişelenmiş ürün stoğunu ekler veya günceller
-    private static void siseGuncelle(MeyveTuru tur, double litre) {
+    private static void siseEkle(MeyveTuru tur, double litre) {
         double fiyat = 35.0;
         if (tur == MeyveTuru.ELMA) {
             fiyat = 45.0;
@@ -268,96 +276,95 @@ public class Main {
             fiyat = 50.0;
         }
 
-        int sira = -1;
+        int bulunanSira = -1;
         for (int i = 0; i < siseler.size(); i++) {
             if (siseler.get(i).getMeyveTuru() == tur) {
-                sira = i;
+                bulunanSira = i;
                 break;
             }
         }
 
-        if (sira >= 0) {
-            SiselenmisMeyveSuyu mevcut = siseler.get(sira);
+        if (bulunanSira >= 0) {
+            SiselenmisMeyveSuyu mevcut = siseler.get(bulunanSira);
             mevcut.stogaEkle(litre);
-            siseler.set(sira, mevcut);
-        } else {
-            int adet = (int) litre;
-            SiselenmisMeyveSuyu yeniSise = new SiselenmisMeyveSuyu(tur.getTurAdi() + " Suyu", LocalDate.now(), tur, 1.0, adet, fiyat);
+            siseler.set(bulunanSira, mevcut);
+        } else if (litre >= 1) {
+            int siseAdedi = (int) litre; // double -> int açık dönüşüm
+            SiselenmisMeyveSuyu yeniSise = new SiselenmisMeyveSuyu(
+                    tur.getTurAdi() + " Suyu", LocalDate.now(), tur, 1.0, siseAdedi, fiyat);
             siseler.add(yeniSise);
             urunSeti.add(yeniSise);
         }
     }
 
-    // 3 - Depoyu seçilen sıraya göre veya tüm ürünler olarak listeler
+    // ---- 3. LİSTELEME VE SIRALAMA ----
+
     private static void depoListele() {
-        System.out.println("1 - SKT'ye göre");
-        System.out.println("2 - Miktara göre");
+        System.out.println("1 - SKT'ye göre sırala");
+        System.out.println("2 - Miktara göre sırala");
         System.out.println("3 - Tüm depo (meyve ve şişe)");
-        int secim = intOku("Seçim: ", 1, 3);
+        int secim = intAl("Seçim: ", 1, 3);
 
         if (secim == 1) {
-            List<MeyveUrunu> sirali = new ArrayList<>(meyveler);
-            Collections.sort(sirali);
-            meyveListele(sirali);
+            List<MeyveUrunu> kopya = new ArrayList<>(meyveler);
+            Collections.sort(kopya);
+            meyveListele(kopya);
         } else if (secim == 2) {
-            List<MeyveUrunu> sirali = new ArrayList<>(meyveler);
-            // Miktara göre büyükten küçüğe sıralama
-            Collections.sort(sirali, new Comparator<MeyveUrunu>() {
+            List<MeyveUrunu> kopya = new ArrayList<>(meyveler);
+            Collections.sort(kopya, new Comparator<MeyveUrunu>() {
                 @Override
                 public int compare(MeyveUrunu m1, MeyveUrunu m2) {
                     return Double.compare(m2.getMiktarKg(), m1.getMiktarKg());
                 }
             });
-            meyveListele(sirali);
+            meyveListele(kopya);
         } else {
-            tumDepoYazdir();
-        }
-    }
+            List<Urun> tumUrunler = new ArrayList<>();
+            tumUrunler.addAll(meyveler);
+            tumUrunler.addAll(siseler);
 
-    // Meyveleri ve şişeleri tek listede yazdırır
-    private static void tumDepoYazdir() {
-        List<Urun> hepsi = new ArrayList<>();
-        hepsi.addAll(meyveler);
-        hepsi.addAll(siseler);
-
-        for (Urun u : hepsi) {
-            String ek = "-";
-            if (u instanceof Elma) {
-                ek = "Cins: " + ((Elma) u).getElmaCinsi();
-            } else if (u instanceof Portakal) {
-                ek = ((Portakal) u).isSikmalikMi() ? "Sıkmalık" : "Yemeklik";
-            } else if (u instanceof Karpuz) {
-                ek = ((Karpuz) u).isCekirdeksizMi() ? "Çekirdeksiz" : "Çekirdekli";
-            } else if (u instanceof SiselenmisMeyveSuyu) {
-                ek = ((SiselenmisMeyveSuyu) u).getSiseAdedi() + " şişe";
+            for (Urun u : tumUrunler) {
+                String ek = "-";
+                if (u instanceof Elma) {
+                    ek = "Cins: " + ((Elma) u).getElmaCinsi();
+                } else if (u instanceof Portakal) {
+                    ek = ((Portakal) u).isSikmalikMi() ? "Sıkmalık" : "Yemeklik";
+                } else if (u instanceof Karpuz) {
+                    ek = ((Karpuz) u).isCekirdeksizMi() ? "Çekirdeksiz" : "Çekirdekli";
+                } else if (u instanceof SiselenmisMeyveSuyu) {
+                    ek = ((SiselenmisMeyveSuyu) u).getSiseAdedi() + " şişe";
+                }
+                System.out.println("[" + u.getUrunKategorisi() + "] " + u
+                        + " | Değer: " + u.maliyetHesapla() + " TL | " + ek);
             }
-            System.out.println("[" + u.getUrunKategorisi() + "] " + u + " | Değer: " + String.format("%.2f", u.maliyetHesapla()) + " TL | " + ek);
-        }
 
-        System.out.println("--- " + depoKutusu.getKutuAdi() + " ---");
-        StokKutu.listeOzetiYazdir(hepsi);
-        MeyveUrunu ilk = StokKutu.ilkElemaniGetir(meyveler);
-        if (ilk != null) {
-            System.out.println("İlk meyve: " + ilk.getUrunAdi());
+            System.out.println("--- " + depoKutusu.getKutuAdi() + " ---");
+            StokKutu.listeOzetiYazdir(tumUrunler);
+            MeyveUrunu ilk = StokKutu.ilkElemaniGetir(meyveler);
+            if (ilk != null) {
+                System.out.println("İlk meyve: " + ilk.getUrunAdi());
+            }
+            StokKutu.elemanlariYazdir(siseler);
+            System.out.println("Benzersiz ürün (HashSet): " + urunSeti.size());
         }
-        StokKutu.elemanlariYazdir(siseler);
-        System.out.println("Benzersiz ürün sayısı: " + urunSeti.size());
     }
 
-    // 4 - Seçilen meyvenin stoğunu artırır
+    // ---- 4, 5, 6. STOK EKLEME, SİLME VE ARAMA ----
+
     private static void stokEkle() {
         if (meyveler.isEmpty()) {
             Yardimci.uyariYaz("Depo boş.");
             return;
         }
         meyveListele(meyveler);
-        int id = intOku("Stok eklenecek meyve ID: ");
+        int id = intAl("Stok eklenecek meyve ID: ");
 
         for (int i = 0; i < meyveler.size(); i++) {
             MeyveUrunu m = meyveler.get(i);
             if (m.getUrunId() == id) {
                 try {
-                    m.stogaEkle(doubleOku("Eklenecek miktar (kg): "));
+                    double eklenecek = doubleAl("Eklenecek miktar (kg): ");
+                    m.stogaEkle(eklenecek);
                     meyveler.set(i, m);
                     Yardimci.basariYaz("Güncellendi: " + m);
                     dosyayaKaydet();
@@ -370,14 +377,13 @@ public class Main {
         Yardimci.hataYaz("ID bulunamadı.");
     }
 
-    // 5 - ID ile meyve siler
     private static void meyveSil() {
         if (meyveler.isEmpty()) {
             Yardimci.uyariYaz("Depo boş.");
             return;
         }
         meyveListele(meyveler);
-        MeyveUrunu m = meyveBul(intOku("Silinecek meyve ID: "));
+        MeyveUrunu m = meyveBul(intAl("Silinecek meyve ID: "));
         if (m != null) {
             depoKutusu.urunCikar(m);
             urunSeti.remove(m);
@@ -388,7 +394,6 @@ public class Main {
         }
     }
 
-    // 6 - İsimle depoda meyve arar
     private static void meyveAra() {
         if (meyveler.isEmpty()) {
             Yardimci.uyariYaz("Depo boş.");
@@ -399,112 +404,142 @@ public class Main {
         boolean bulundu = false;
 
         for (MeyveUrunu m : meyveler) {
-            if (!m.getUrunAdi().toLowerCase().contains(aranan) && !m.getUrunAdi().equalsIgnoreCase(aranan)) {
+            if (!m.getUrunAdi().toLowerCase().contains(aranan)) {
                 continue;
             }
-            System.out.println("- " + m + " | Kayıtlı: " + (urunSeti.contains(m) ? "Evet" : "Hayır"));
+            System.out.println("- " + m + " | Depoda kayıtlı mı: " + urunSeti.contains(m));
             bulundu = true;
         }
         if (!bulundu) {
-            Yardimci.uyariYaz("Eşleşen meyve yok.");
+            Yardimci.uyariYaz("Eşleşen meyve bulunamadı.");
         }
     }
 
-    // 8 - SKT kontrol thread'ini çalıştırıp bitmesini bekler
-    private static void sktKontrolEt() {
+    // ---- 8, 9, 10. THREAD'LER VE ÖZET ----
+
+    private static void sktKontrol() {
         if (meyveler.isEmpty()) {
             Yardimci.uyariYaz("Depo boş.");
             return;
         }
-        SktKontrolThread th = new SktKontrolThread(new ArrayList<>(meyveler));
-        th.start();
+        SktKontrolThread thread = new SktKontrolThread(new ArrayList<>(meyveler));
+        thread.start();
         try {
-            th.join();
+            thread.join();
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            Yardimci.hataYaz("Kontrol yarıda kesildi.");
+            Yardimci.hataYaz("SKT kontrolü yarıda kesildi.");
         }
 
         LocalDate sinir = LocalDate.now().plusDays(3);
-        int taze = 0;
+        int tazeSayisi = 0;
         for (MeyveUrunu m : meyveler) {
             if (m.getSonKullanmaTarihi().isAfter(sinir)) {
-                taze++;
+                tazeSayisi++;
             }
         }
-        Yardimci.bilgiYaz("Taze kalan meyve sayısı: " + taze);
+        Yardimci.bilgiYaz("Taze kalan (3 günden fazla) meyve sayısı: " + tazeSayisi);
     }
 
-    // 9 - İki üretim hattını eş zamanlı çalıştırır
-    private static void hatSimulasyonu() {
+    private static void simulasyon() {
         UretimThread.sayaclariSifirla();
-        Thread h1 = new Thread(new UretimThread("Hat-1 (Elma)", "Elma", 120.0));
-        Thread h2 = new Thread(new UretimThread("Hat-2 (Portakal)", "Portakal", 85.0));
+        Thread hat1 = new Thread(new UretimThread("Hat-1 (Elma)", "Elma", 120.0));
+        Thread hat2 = new Thread(new UretimThread("Hat-2 (Portakal)", "Portakal", 85.0));
 
-        h1.start();
-        h2.start();
+        hat1.start();
+        hat2.start();
         try {
-            h1.join();
-            h2.join();
+            hat1.join();
+            hat2.join();
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
             Yardimci.hataYaz("Simülasyon kesildi.");
         }
-        Yardimci.basariYaz("Toplam işlenen: " + UretimThread.getToplamIslenenKg() + " kg | İşlem: " + UretimThread.getTamamlananIslemSayisi());
+        Yardimci.basariYaz("Toplam işlenen: " + UretimThread.getToplamIslenenKg()
+                + " kg | Tamamlanan işlem: " + UretimThread.getTamamlananIslemSayisi());
     }
 
-    // 10 - Vardiya tablosunu ve genel fabrika özetini yazar
-    private static void vardiyaVeOzet() {
+    private static void ozetGoster() {
         Yardimci.vardiyaRaporuYazdir();
 
         int toplamSise = 0;
         for (SiselenmisMeyveSuyu s : siseler) {
             toplamSise += s.getSiseAdedi();
         }
-        double siseOndalik = toplamSise; // implicit dönüşüm
-        System.out.println("Toplam şişe: " + (int) siseOndalik + " (" + (toplamSise / 6) + " koli, " + (toplamSise % 6) + " kalan)");
+        double siseDouble = toplamSise; // int -> double otomatik dönüşüm
+        int koli = toplamSise / 6;
+        int kalan = toplamSise % 6;
+        System.out.println("Toplam şişe: " + (int) siseDouble + " (" + koli + " koli, " + kalan + " tek şişe)");
 
         List<UretimKaydi> kayitlar = gecmis.tumKayitlariGetir();
         if (!kayitlar.isEmpty()) {
-            double toplam = 0.0;
+            double toplam = 0;
             for (UretimKaydi k : kayitlar) {
                 toplam += k.getRandimanYuzdesi();
             }
             float ortalama = (float) (toplam / kayitlar.size()); // explicit dönüşüm
-            System.out.println("Ortalama randıman: %" + String.format("%.1f", ortalama));
+            System.out.println("Ortalama randıman: %" + ortalama);
         }
 
-        long sureSn = (System.currentTimeMillis() - BASLANGIC_MS) / 1000L;
-        System.out.println("Toplam ürün: " + Urun.getToplamUrunSayisi() + " | Kullanıcı: " + Kullanici.getKullaniciSayisi() + " | Süre: " + sureSn + " sn");
+        long gecenSaniye = (System.currentTimeMillis() - BASLANGIC_ZAMANI) / 1000;
+        System.out.println("Toplam ürün: " + Urun.getToplamUrunSayisi()
+                + " | Kullanıcı: " + Kullanici.getKullaniciSayisi()
+                + " | Geçen süre: " + gecenSaniye + " sn");
     }
 
-    // Tüm verileri ';' ile ayırıp txt dosyasına yazar
+    // ---- DOSYA KAYDETME VE OKUMA ----
+
     private static void dosyayaKaydet() {
         List<String> satirlar = new ArrayList<>();
+
         for (MeyveUrunu m : meyveler) {
             if (m instanceof Elma) {
                 Elma e = (Elma) m;
-                satirlar.add("MEYVE;ELMA;" + e.getElmaCinsi().replace(";", ",") + ";" + e.getMiktarKg() + ";" + e.getGirisTarihi() + ";" + e.getSekerOrani() + ";false");
+                satirlar.add("MEYVE;ELMA;" + e.getElmaCinsi().replace(";", ",")
+                        + ";" + e.getMiktarKg()
+                        + ";" + e.getGirisTarihi()
+                        + ";" + e.getSekerOrani()
+                        + ";false");
             } else if (m instanceof Portakal) {
                 Portakal p = (Portakal) m;
-                satirlar.add("MEYVE;PORTAKAL;Portakal;" + p.getMiktarKg() + ";" + p.getGirisTarihi() + ";" + p.getSekerOrani() + ";" + p.isSikmalikMi());
+                satirlar.add("MEYVE;PORTAKAL;Portakal"
+                        + ";" + p.getMiktarKg()
+                        + ";" + p.getGirisTarihi()
+                        + ";" + p.getSekerOrani()
+                        + ";" + p.isSikmalikMi());
             } else if (m instanceof Karpuz) {
                 Karpuz k = (Karpuz) m;
-                satirlar.add("MEYVE;KARPUZ;Karpuz;" + k.getMiktarKg() + ";" + k.getGirisTarihi() + ";" + k.getSekerOrani() + ";" + k.isCekirdeksizMi());
+                satirlar.add("MEYVE;KARPUZ;Karpuz"
+                        + ";" + k.getMiktarKg()
+                        + ";" + k.getGirisTarihi()
+                        + ";" + k.getSekerOrani()
+                        + ";" + k.isCekirdeksizMi());
             }
         }
+
         for (SiselenmisMeyveSuyu s : siseler) {
-            satirlar.add("SISE;" + s.getUrunAdi().replace(";", ",") + ";" + s.getGirisTarihi() + ";" + s.getMeyveTuru().name() + ";" + s.getSiseHacmi() + ";" + s.getSiseAdedi() + ";" + s.getBirimFiyat());
+            satirlar.add("SISE;" + s.getUrunAdi().replace(";", ",")
+                    + ";" + s.getGirisTarihi()
+                    + ";" + s.getMeyveTuru().name()
+                    + ";" + s.getSiseHacmi()
+                    + ";" + s.getSiseAdedi()
+                    + ";" + s.getBirimFiyat());
         }
+
         for (UretimKaydi k : gecmis.tumKayitlariGetir()) {
-            satirlar.add("KAYIT;" + k.getMeyveAdi().replace(";", ",") + ";" + k.getIslenenKg() + ";" + k.getTeorikLitre() + ";" + k.getFireKg() + ";" + k.getGercekLitre() + ";" + k.getRandimanYuzdesi());
+            satirlar.add("KAYIT;" + k.getMeyveAdi().replace(";", ",")
+                    + ";" + k.getIslenenKg()
+                    + ";" + k.getTeorikLitre()
+                    + ";" + k.getFireKg()
+                    + ";" + k.getGercekLitre()
+                    + ";" + k.getRandimanYuzdesi());
         }
+
         DosyaYoneticisi.dosyayaYaz(satirlar, false);
     }
 
-    // Açılışta dosyadan okur, dosya boşsa örnek veri ekler
     private static void dosyadanYukle() {
         List<String> satirlar = DosyaYoneticisi.dosyadanOku();
+
+        // Dosya yoksa test için 2 hazır meyve ekle
         if (satirlar.isEmpty()) {
             MeyveUrunu elma = new Elma("Amasya", 500.0, LocalDate.now().minusDays(2), 12.5);
             MeyveUrunu portakal = new Portakal(300.0, LocalDate.now().minusDays(15), 10.5, true);
@@ -539,12 +574,16 @@ public class Main {
                     depoKutusu.urunEkle(m);
                     urunSeti.add(m);
                 } else if (satir.startsWith("SISE;") && p.length >= 7) {
-                    MeyveTuru tur = MeyveTuru.valueOf(p[3].trim().toUpperCase());
-                    SiselenmisMeyveSuyu s = new SiselenmisMeyveSuyu(p[1], LocalDate.parse(p[2]), tur, Double.parseDouble(p[4]), Integer.parseInt(p[5]), Double.parseDouble(p[6]));
+                    MeyveTuru tur = MeyveTuru.valueOf(p[3].trim());
+                    SiselenmisMeyveSuyu s = new SiselenmisMeyveSuyu(
+                            p[1], LocalDate.parse(p[2]), tur,
+                            Double.parseDouble(p[4]), Integer.parseInt(p[5]), Double.parseDouble(p[6]));
                     siseler.add(s);
                     urunSeti.add(s);
                 } else if (satir.startsWith("KAYIT;") && p.length >= 7) {
-                    gecmis.kayitEkle(new UretimKaydi(p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5]), Double.parseDouble(p[6])));
+                    gecmis.kayitEkle(new UretimKaydi(
+                            p[1], Double.parseDouble(p[2]), Double.parseDouble(p[3]),
+                            Double.parseDouble(p[4]), Double.parseDouble(p[5]), Double.parseDouble(p[6])));
                 }
             } catch ( DateTimeParseException | IllegalArgumentException | GecersizUretimException e) {
                 Yardimci.uyariYaz("Hatalı satır atlandı: " + satir);
@@ -552,26 +591,8 @@ public class Main {
         }
     }
 
-    // Meyve türü seçtirir
-    private static MeyveTuru turSec() {
-        MeyveTuru[] turler = MeyveTuru.values();
-        for (int i = 0; i < turler.length; i++) {
-            System.out.println((i + 1) + " - " + turler[i].getTurAdi());
-        }
-        return turler[intOku("Meyve türü: ", 1, turler.length) - 1];
-    }
+    // ---- KÜÇÜK YARDIMCI METOTLAR ----
 
-    // Nesneye göre enum karşılığını bulur
-    private static MeyveTuru turBul(MeyveUrunu m) {
-        if (m instanceof Elma) {
-            return MeyveTuru.ELMA;
-        } else if (m instanceof Portakal) {
-            return MeyveTuru.PORTAKAL;
-        }
-        return MeyveTuru.KARPUZ;
-    }
-
-    // ID'ye göre depodan meyve döndürür
     private static MeyveUrunu meyveBul(int id) {
         for (MeyveUrunu m : meyveler) {
             if (m.getUrunId() == id) {
@@ -581,7 +602,6 @@ public class Main {
         return null;
     }
 
-    // Meyve listesini ekrana yazar (overload)
     private static void meyveListele(List<MeyveUrunu> liste) {
         meyveListele(liste, false);
     }
@@ -593,15 +613,14 @@ public class Main {
         }
         for (MeyveUrunu m : liste) {
             if (maliyetGoster) {
-                System.out.println("- " + m + " | Değer: " + String.format("%.2f", m.maliyetHesapla()) + " TL");
+                System.out.println("- " + m + " | Değer: " + m.maliyetHesapla() + " TL");
             } else {
                 System.out.println("- " + m);
             }
         }
     }
 
-    // Tam sayı okuma metotları (overload)
-    private static int intOku(String mesaj) {
+    private static int intAl(String mesaj) {
         while (true) {
             System.out.print(mesaj);
             try {
@@ -612,18 +631,17 @@ public class Main {
         }
     }
 
-    private static int intOku(String mesaj, int min, int max) {
+    private static int intAl(String mesaj, int min, int max) {
         while (true) {
-            int deger = intOku(mesaj);
-            if (deger >= min && deger <= max) {
-                return deger;
+            int sayi = intAl(mesaj);
+            if (sayi >= min && sayi <= max) {
+                return sayi;
             }
-            Yardimci.uyariYaz(min + " ile " + max + " arasında girin.");
+            Yardimci.uyariYaz(min + " ile " + max + " arasında bir sayı girin.");
         }
     }
 
-    // Ondalıklı sayı okuma metotları (overload)
-    private static double doubleOku(String mesaj) {
+    private static double doubleAl(String mesaj) {
         while (true) {
             System.out.print(mesaj);
             try {
@@ -634,47 +652,23 @@ public class Main {
         }
     }
 
-    private static double doubleOku(String mesaj, double min, double max) {
+    private static double doubleAl(String mesaj, double min) {
         while (true) {
-            double deger = doubleOku(mesaj);
-            if (deger >= min && deger <= max) {
-                return deger;
+            double sayi = doubleAl(mesaj);
+            if (sayi >= min) {
+                return sayi;
             }
-            Yardimci.uyariYaz(min + " ile " + max + " arasında girin.");
+            Yardimci.uyariYaz("En az " + min + " girmelisiniz.");
         }
     }
 
-    // E/H cevabını boolean olarak döndürür
-    private static boolean evetHayir(String mesaj) {
-        while (true) {
-            System.out.print(mesaj);
-            String cevap = sc.nextLine().trim();
-            if (!cevap.isEmpty()) {
-                char harf = Character.toUpperCase(cevap.charAt(0));
-                if (harf == 'E') {
-                    return true;
-                }
-                if (harf == 'H') {
-                    return false;
-                }
-            }
-            Yardimci.uyariYaz("E veya H girin.");
+    private static boolean evetMi(String soru) {
+        System.out.print(soru);
+        String cevap = sc.nextLine().trim();
+        if (cevap.isEmpty()) {
+            return false;
         }
-    }
-
-    // Tarihi gg.AA.yyyy biçiminde okur
-    private static LocalDate tarihOku(String mesaj) {
-        while (true) {
-            System.out.print(mesaj);
-            String yazi = sc.nextLine().trim();
-            if (yazi.isEmpty()) {
-                return LocalDate.now();
-            }
-            try {
-                return LocalDate.parse(yazi, TARIH_FORMATI);
-            } catch (DateTimeParseException e) {
-                Yardimci.hataYaz("Format hatalı! Örnek: 24.12.2026");
-            }
-        }
+        char harf = Character.toUpperCase(cevap.charAt(0));
+        return harf == 'E';
     }
 }

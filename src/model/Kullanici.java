@@ -43,7 +43,7 @@ public abstract class Kullanici {
     public abstract boolean islemYetkisiVarMi(String islemKodu);
 
     //somut metot
-    public boolean girisDogrula(String girilenSifre) {
+    public final boolean girisDogrula(String girilenSifre) {
         if (girilenSifre == null || this.sifre == null) {
             return false;
         }

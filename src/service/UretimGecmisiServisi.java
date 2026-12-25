@@ -3,14 +3,22 @@ package service;
 import model.UretimKaydi;
 import java.util.*;
 
-/**
- * Üretim geçmişini Map yapısında saklayan ve randıman yüzdesine göre
- * sıralama işlemlerini yapan servis sınıfı.
- */
+// Üretim geçmişini Map yapısında saklayan ve randıman yüzdesine göre sıralama işlemlerini yapan servis sınıfı.
+
 public class UretimGecmisiServisi {
+
+    //singleton sınıf için
+    private static UretimGecmisiServisi instance;
 
     // İç içe koleksiyon: Anahtar = Meyve Adı, Değer = O meyvenin üretim kayıtları listesi
     private Map<String, List<UretimKaydi>> uretimGecmisi = new HashMap<>();
+
+    public static UretimGecmisiServisi getInstance() {
+        if (instance == null) {
+            instance = new UretimGecmisiServisi();
+        }
+        return instance;
+    }
 
     // 1. Yeni üretim kaydını Map'e ekleme
     public void kayitEkle(UretimKaydi kayit) {
