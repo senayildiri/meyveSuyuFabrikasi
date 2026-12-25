@@ -113,8 +113,8 @@ public class Main {
 
     private static Kullanici girisYap() {
 
-        System.out.println("1 - Mühendis (şifre: 12345)");
-        System.out.println("2 - İşçi (şifre: 54321)");
+        System.out.println("1 - Mühendis");
+        System.out.println("2 - İşçi");
         int rol = intAl("Rol seçimi (çıkış 0): ", 0, 2);
         if (rol == 0) {
             return null;
@@ -495,7 +495,7 @@ public class Main {
         long gecenSaniye = (System.currentTimeMillis() - BASLANGIC_ZAMANI) / 1000;
         System.out.println("Toplam ürün: " + Urun.getToplamUrunSayisi()
                 + " | Kullanıcı: " + Kullanici.getKullaniciSayisi()
-                + " | Geçen süre: " + gecenSaniye + " sn");
+                + " | Programın çalışma süresi: " + gecenSaniye + " sn");
     }
 
     // ---- DOSYA KAYDETME VE OKUMA ----
