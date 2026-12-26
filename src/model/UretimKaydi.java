@@ -81,7 +81,7 @@ public class UretimKaydi {
     @Override
     public String toString() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
-        return String.format("[Kayıt #%d] %s | İşlenen: %.1f kg | Teorik: %.1f L | Fire: %.1f kg | Gerçek: %.1f L | Randıman: %% %.1f | Tarih: %s",
+        return String.format("(Kayıt %d) %s | İşlenen: %.1f kg | Teorik: %.1f L | Fire: %.1f kg | Gerçek: %.1f L | Randıman: %% %.1f | Tarih: %s",
                 kayitId, meyveAdi, islenenKg, teorikLitre, fireKg, gercekLitre, randimanYuzdesi, uretimZamani.format(fmt));
     }
 }

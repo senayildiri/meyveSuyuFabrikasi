@@ -68,18 +68,18 @@ public class Yardimci {
 
     // Dogrudan konsola basan yardimci metotlar
     public static void bilgiYaz(String mesaj) {
-        System.out.println(MAVI + "[BILGI] " + SIFIRLA + mesaj);
+        System.out.println(MAVI + "[BILGI] " + mesaj+ SIFIRLA );
     }
 
     public static void basariYaz(String mesaj) {
-        System.out.println(YESIL + "[TAMAM] " + SIFIRLA + mesaj);
+        System.out.println(YESIL + "[TAMAM] "+ mesaj+ SIFIRLA );
     }
 
     public static void uyariYaz(String mesaj) {
-        System.out.println(SARI + "[UYARI] " + SIFIRLA + mesaj);
+        System.out.println(SARI + "[UYARI] "+ mesaj + SIFIRLA );
     }
 
     public static void hataYaz(String mesaj) {
-        System.out.println(KIRMIZI + "[HATA] " + SIFIRLA + mesaj);
+        System.out.println(KIRMIZI + "[HATA] " + mesaj+ SIFIRLA );
     }
 }
