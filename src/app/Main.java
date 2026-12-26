@@ -1,14 +1,13 @@
 package app;
 
-import exception.GecersizUretimException;
-import exception.YetersizHammaddeException;
+
 import model.*;
 import service.*;
 import util.*;
 
-import java.time.LocalDate;
+
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
+
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -148,7 +147,7 @@ public class Main {
         System.out.println("0  - Kaydet ve çık");
     }
 
-    // ---- 3. LİSTELEME VE SIRALAMA ----
+    //3. Listeleme ve Sıralama
 
     private static void depoListele() {
         System.out.println("1 - SKT'ye göre sırala");
@@ -200,7 +199,7 @@ public class Main {
         }
     }
 
-    //8, 9, 10. THREAD'LER VE ÖZET
+    // 9 Thereadler
 
     private static void simulasyon() {
         UretimThread.sayaclariSifirla();
@@ -217,6 +216,7 @@ public class Main {
                 + " kg | Tamamlanan işlem: " + UretimThread.getTamamlananIslemSayisi());
     }
 
+    //10 Özet
     private static void ozetGoster() {
         Yardimci.vardiyaRaporuYazdir();
 
@@ -249,37 +249,7 @@ public class Main {
                 + " | Kullanıcı: " + Kullanici.getKullaniciSayisi()
                 + " | Programın çalışma süresi: " + gecenSaniye + " sn");
     }
-
-
-
-    // ---- KÜÇÜK YARDIMCI METOTLAR ----
-
-    private static MeyveUrunu meyveBul(int id) {
-        for (MeyveUrunu m : meyveler) {
-            if (m.getUrunId() == id) {
-                return m;
-            }
-        }
-        return null;
-    }
-
-    private static void meyveListele(List<MeyveUrunu> liste) {
-        meyveListele(liste, false);
-    }
-
-    private static void meyveListele(List<MeyveUrunu> liste, boolean maliyetGoster) {
-        if (liste.isEmpty()) {
-            Yardimci.uyariYaz("Liste boş.");
-            return;
-        }
-        for (MeyveUrunu m : liste) {
-            if (maliyetGoster) {
-                System.out.println("- " + m + " | Değer: " + m.maliyetHesapla() + " TL");
-            } else {
-                System.out.println("- " + m);
-            }
-        }
-    }
+    //11 Personel Listele
     private static void kullanicilariHazirla() {
         kullanicilar.add(new Muhendis("Nisa Gezer", "muhendis", "12345",
                 "Sabah", "Üretim", (byte) 6, "Gıda Mühendisliği"));
@@ -300,7 +270,8 @@ public class Main {
         }
         System.out.println("Toplam kullanıcı: " + Kullanici.getKullaniciSayisi());
     }
-    // Listeye yeni mühendis veya işçi ekler
+
+    // 12 Listeye yeni mühendis veya işçi ekleme
     private static void personelEkle() {
         System.out.println("1 - Mühendis | 2 - İşçi");
         int rol = intAl("Tür: ", 1, 2);
@@ -345,6 +316,35 @@ public class Main {
             Yardimci.basariYaz("Personel eklendi: " + yeni.getAdSoyad());
         } catch (IllegalArgumentException e) {
             Yardimci.hataYaz(e.getMessage());
+        }
+    }
+
+    // ---- KÜÇÜK YARDIMCI METOTLAR ----
+
+    private static MeyveUrunu meyveBul(int id) {
+        for (MeyveUrunu m : meyveler) {
+            if (m.getUrunId() == id) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    private static void meyveListele(List<MeyveUrunu> liste) {
+        meyveListele(liste, false);
+    }
+
+    private static void meyveListele(List<MeyveUrunu> liste, boolean maliyetGoster) {
+        if (liste.isEmpty()) {
+            Yardimci.uyariYaz("Liste boş.");
+            return;
+        }
+        for (MeyveUrunu m : liste) {
+            if (maliyetGoster) {
+                System.out.println("- " + m + " | Değer: " + m.maliyetHesapla() + " TL");
+            } else {
+                System.out.println("- " + m);
+            }
         }
     }
 
